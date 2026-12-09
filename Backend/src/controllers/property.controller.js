@@ -272,9 +272,11 @@ const getProperties = async (req, res) => {
       andConditions.push({ 'operations.prices.price': priceFilter });
     }
 
-    // Filtro por barrio
+    // Filtro por barrio. Colonia Marina es un barrio de Villa Gesell: sus propiedades (ej. los lotes de
+    // Av. Circunvalación) también tienen que salir al filtrar o entrar a las páginas de Villa Gesell.
     if (barrio && barrio.length > 0) {
-      andConditions.push({ 'location.name': { $regex: escapeRx(barrio), $options: 'i' } });
+      const barrios = [barrio, ...(/gesell/i.test(barrio) ? ['Colonia Marina'] : [])];
+      andConditions.push({ 'location.name': { $regex: barrios.map(escapeRx).join('|'), $options: 'i' } });
     }
 
     // Filtro de búsqueda general

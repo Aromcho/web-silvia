@@ -21,7 +21,8 @@ const zoneOfProperty = (property) => {
   if (name.includes('azul')) return 'mar-azul'
   if (name.includes('pampas')) return 'mar-de-las-pampas'
   if (name.includes('gaviotas')) return 'las-gaviotas'
-  if (name.includes('gesell')) return 'villa-gesell'
+  // Colonia Marina es un barrio de Villa Gesell
+  if (name.includes('gesell') || name.includes('colonia marina')) return 'villa-gesell'
   return null
 }
 
