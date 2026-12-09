@@ -1,12 +1,13 @@
 // Home: texto de la inmobiliaria y links a las páginas por zona (Google llega a ellas desde acá)
 import Link from 'next/link'
-import { FaMapMarkerAlt, FaArrowRight, FaChevronRight, FaHome, FaTree, FaUmbrellaBeach, FaBuilding, FaKey } from 'react-icons/fa'
+import { FaMapMarkerAlt, FaArrowRight, FaChevronRight, FaHome, FaTree, FaUmbrellaBeach, FaBuilding, FaKey, FaTag } from 'react-icons/fa'
 import { ZONES, ZONE_SLUGS, LANDING_TYPES, LANDING_TYPE_SLUGS, landingPath } from '../../helpers/landings.js'
 import './ZoneLinks.css'
 
 // Tarjetas por zona del home: la primera página (venta) va en la cabecera y el resto, en la lista
 const [MAIN_TYPE, ...OTHER_TYPES] = LANDING_TYPE_SLUGS
-const TYPE_ICONS = {
+export const TYPE_ICONS = {
+  venta: FaTag,
   'casas-en-venta': FaHome,
   'lotes-terrenos': FaTree,
   'alquiler-temporario': FaUmbrellaBeach,
@@ -32,17 +33,48 @@ export function PropertyZoneLinks({ property }) {
   const zone = ZONES[zoneKey]
   return (
     <section className="property-zone-links container" aria-labelledby="pzl-title">
-      <h2 id="pzl-title">Seguí buscando en {zone.name}</h2>
-      <ul>
-        {LANDING_TYPE_SLUGS.map((typeKey) => (
-          <li key={typeKey}>
-            <Link href={landingPath(typeKey, zoneKey)} className="zone-chip">
-              {LANDING_TYPES[typeKey].short} en {zone.name}
+      <LinkTilesCard
+        titleId="pzl-title"
+        title={`Seguí buscando en ${zone.name}`}
+        subtitle="Todo lo que tenemos en la zona, en venta y en alquiler."
+        items={LANDING_TYPE_SLUGS.map((typeKey) => ({
+          href: landingPath(typeKey, zoneKey),
+          Icon: TYPE_ICONS[typeKey],
+          label: LANDING_TYPES[typeKey].short,
+          srAfter: ` en ${zone.name}`,
+        }))}
+      />
+    </section>
+  )
+}
+
+// Tarjeta de accesos: cabecera verde (como las zonas del home) y una grilla de links con ícono.
+// La usan la ficha y el «Seguí buscando» de las páginas por zona. list = una columna de filas.
+// srBefore / srAfter completan el texto del link para Google y lectores sin mostrarlo.
+export function LinkTilesCard({ title, titleId, subtitle, items, list = false, as: Heading = 'h2' }) {
+  return (
+    <div className="pzl-card sf-card">
+      <header className="pzl-head">
+        <FaMapMarkerAlt className="pzl-pin" aria-hidden="true" />
+        <Heading id={titleId}>{title}</Heading>
+        {subtitle && <p>{subtitle}</p>}
+      </header>
+      <ul className={`pzl-grid${list ? ' pzl-grid--list' : ''}`}>
+        {items.map(({ href, Icon = FaHome, label, srBefore, srAfter }) => (
+          <li key={href}>
+            <Link href={href} className="pzl-item">
+              <span className="pzl-icon"><Icon aria-hidden="true" /></span>
+              <span className="pzl-label">
+                {srBefore && <span className="sr-only">{srBefore}</span>}
+                {label}
+                {srAfter && <span className="sr-only">{srAfter}</span>}
+              </span>
+              <FaChevronRight className="pzl-chevron" aria-hidden="true" />
             </Link>
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   )
 }
 

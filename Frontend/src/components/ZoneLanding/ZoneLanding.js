@@ -17,8 +17,9 @@ import {
   buildSummary,
   buildFaq,
 } from '../../helpers/landings.js'
-import { FaMapMarkerAlt } from 'react-icons/fa'
+import { FaMapMarkerAlt, FaQuestion, FaChevronDown } from 'react-icons/fa'
 import { LANDING_TO_SEARCH, searchHref } from '../../helpers/searchFilters'
+import { LinkTilesCard, TYPE_ICONS } from '../ZoneLinks/ZoneLinks'
 import '../ZoneLinks/ZoneLinks.css'
 import '../../app/lotes-terrenos/page.css'
 import '../PropertiesGrid/PropertiesGrid.css'
@@ -242,38 +243,49 @@ export default async function ZoneLanding({ typeKey, params, searchParams }) {
       {faq.length > 0 && (
         <section className="container zl-faq" aria-labelledby="zl-faq-title">
           <h2 id="zl-faq-title">Preguntas frecuentes sobre {type.short.toLowerCase()} en {zone.name}</h2>
-          {faq.map(({ q, a }) => (
-            <div className="zl-faq-item" key={q}>
-              <h3>{q}</h3>
-              <p>{a}</p>
-            </div>
-          ))}
+          {/* Acordeón nativo: las respuestas siguen en el HTML (Google las lee) y la primera va abierta */}
+          <div className="zl-faq-list">
+            {faq.map(({ q, a }, index) => (
+              <details className="zl-faq-item" key={q} open={index === 0}>
+                <summary>
+                  <span className="zl-faq-icon" aria-hidden="true"><FaQuestion /></span>
+                  <h3>{q}</h3>
+                  <FaChevronDown className="zl-faq-chevron" aria-hidden="true" />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
         </section>
       )}
 
       <section className="container zl-more" aria-labelledby="zl-more-title">
         <h2 id="zl-more-title">Seguí buscando</h2>
         <div className="zl-more-grid">
-          <div>
-            <h3>{type.short} en otras zonas</h3>
-            <ul>
-              {otherZones.map((key) => (
-                <li key={key}>
-                  <Link href={landingPath(typeKey, key)}>{type.h1(ZONES[key].name)}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3>Más opciones en {zone.name}</h3>
-            <ul>
-              {otherTypes.map((key) => (
-                <li key={key}>
-                  <Link href={landingPath(key, zoneKey)}>{LANDING_TYPES[key].h1(zone.name)}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <LinkTilesCard
+            as="h3"
+            list
+            title={`${type.short} en otras zonas`}
+            subtitle="La misma búsqueda, en las zonas vecinas."
+            items={otherZones.map((key) => ({
+              href: landingPath(typeKey, key),
+              Icon: FaMapMarkerAlt,
+              srBefore: `${type.short} en `,
+              label: ZONES[key].name,
+            }))}
+          />
+          <LinkTilesCard
+            as="h3"
+            list
+            title={`Más opciones en ${zone.name}`}
+            subtitle={`Venta y alquiler en ${zone.name}.`}
+            items={otherTypes.map((key) => ({
+              href: landingPath(key, zoneKey),
+              Icon: TYPE_ICONS[key],
+              label: LANDING_TYPES[key].short,
+              srAfter: ` en ${zone.name}`,
+            }))}
+          />
         </div>
       </section>
     </div>

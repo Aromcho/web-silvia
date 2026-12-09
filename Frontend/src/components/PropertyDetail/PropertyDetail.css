@@ -1369,7 +1369,8 @@
   .property-detail-page .property-gallery {
     width: 100%;
     max-width: 100%;
-    height: clamp(220px, 34vh, 320px);
+    /* 10% más alta que antes (220px / 34vh / 320px) */
+    height: clamp(242px, 37.4vh, 352px);
     margin-bottom: 0;
     overflow: hidden;
   }
@@ -1951,10 +1952,102 @@
   }
 }
 
-@media (max-width: 480px) {
-  /* Dos columnas en el teléfono: con tres, "Dormitorios" y "Ambientes" no entraban a un tamaño legible */
+/* ── Ficha en el teléfono: precio en tarjeta y características de a 3 (va al final para ganarle
+   a los ajustes anteriores de 768px y 480px) ── */
+@media (max-width: 768px) {
+  /* Precio: tarjeta suave con la operación como etiqueta y el precio debajo, los dos alineados a la
+     izquierda (antes la etiqueta quedaba corrida a la derecha, alineada al final del precio) */
+  .property-detail-page .property-price-row {
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid var(--sf-line);
+    border-radius: 16px;
+    background: var(--sf-tint);
+  }
+
+  .property-detail-page .property-price-group {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .property-detail-page .price {
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .property-detail-page .price + .price {
+    padding-top: 12px;
+    border-top: 1px solid var(--sf-line);
+  }
+
+  .property-detail-page .operation-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e1f1ea;
+    color: var(--primary-color);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+  }
+
+  .property-detail-page .price-value {
+    font-size: 1.6rem;
+    line-height: 1.15;
+  }
+
+  /* Características: 3 por fila, con el ícono arriba y el dato centrado debajo */
   .property-detail-page .features-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .property-detail-page .feature-item {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 104px;
+    padding: 14px 6px 12px;
+    border-width: 1.5px;
+    border-radius: 14px;
+    text-align: center;
+    aspect-ratio: auto;
+  }
+
+  .property-detail-page .feature-item:hover {
+    transform: none;
+  }
+
+  .property-detail-page .feature-item > div {
+    align-items: center;
+    gap: 2px;
+  }
+
+  .property-detail-page .feature-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0.55rem;
+    font-size: 1.1rem;
+    border-radius: 12px;
+  }
+
+  .property-detail-page .feature-value {
+    font-size: 1rem;
+    line-height: 1.2;
+    letter-spacing: -0.2px;
+    overflow-wrap: anywhere;
+  }
+
+  .property-detail-page .feature-label {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    color: #64748b;
   }
 }
 

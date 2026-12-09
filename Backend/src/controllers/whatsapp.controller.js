@@ -14,6 +14,12 @@ const DEFAULT_CONTACTS = [
 ];
 
 const ROTATION_KEY = 'property-detail';
+// En propiedades de alquiler/temporario, Silvia y Pablo no entran en la rotación (solo venta)
+const RENT_EXCLUDED_RX = /^\s*(silvia|pablo)\b/i;
+const isRent = (op) => op === 'alquiler';
+const rotationKey = (op) => (isRent(op) ? `${ROTATION_KEY}-alquiler` : ROTATION_KEY);
+const rotationContacts = (contacts, op) =>
+  isRent(op) ? contacts.filter((c) => !RENT_EXCLUDED_RX.test(c.name || '')) : contacts;
 
 export const seedWhatsAppContacts = async () => {
   for (const contact of DEFAULT_CONTACTS) {
@@ -30,7 +36,9 @@ export const seedWhatsAppContacts = async () => {
 // propiedad, repartiendo las consultas entre todos en vez de mandarlas siempre al mismo.
 export const getNextAgent = async (req, res, next) => {
   try {
-    const contacts = await WhatsAppContact.find({ active: true }).sort({ order: 1, _id: 1 });
+    const op = req.query.op;
+    const contacts = rotationContacts(await WhatsAppContact.find({ active: true }).sort({ order: 1, _id: 1 }), op);
+    const ROTATION_KEY = rotationKey(op);
     if (!contacts.length) {
       return res.status(404).json({ message: 'No hay contactos de WhatsApp activos' });
     }
@@ -62,7 +70,7 @@ export const getNextAgent = async (req, res, next) => {
 // haya salido de la rotación automática o que el visitante haya elegido el contacto a mano.
 export const logClick = async (req, res, next) => {
   try {
-    const { name, phone, source, propertyId, propertyTitle, assigned, attribution } = req.body || {};
+    const { name, phone, source, propertyId, propertyTitle, assigned, attribution, op } = req.body || {};
     if (!phone) {
       return res.status(400).json({ message: 'phone es requerido' });
     }
@@ -86,7 +94,7 @@ export const logClick = async (req, res, next) => {
     await WhatsAppContact.updateOne({ phone }, { $inc: { totalClicks: 1 } });
     // La consulta real hace avanzar el turno: la próxima persona ve al siguiente asesor
     if (assigned) {
-      await WhatsAppRotation.updateOne({ key: ROTATION_KEY }, { $inc: { cursor: 1 } }, { upsert: true });
+      await WhatsAppRotation.updateOne({ key: rotationKey(op) }, { $inc: { cursor: 1 } }, { upsert: true });
     }
 
     res.status(201).json({ ok: true });

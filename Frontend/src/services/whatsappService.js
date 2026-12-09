@@ -13,9 +13,9 @@ const buildUrl = (endpoint) => `/api/whatsapp${endpoint}`;
  * Devuelve null si el backend no responde.
  * @returns {Promise<{name: string, phone: string} | null>}
  */
-export const getNextWhatsAppAgent = async () => {
+export const getNextWhatsAppAgent = async (op) => {
   try {
-    const res = await fetch(buildUrl('/next-agent?peek=1'), { cache: 'no-store' });
+    const res = await fetch(buildUrl(`/next-agent?peek=1${op ? `&op=${encodeURIComponent(op)}` : ''}`), { cache: 'no-store' });
     if (!res.ok) return null;
     return await res.json();
   } catch {

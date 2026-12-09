@@ -70,6 +70,15 @@ const FALLBACK_CONTACTS = [
   { name: 'Pablo', phone: '5492255609992' },
 ]
 
+// Rotación de WhatsApp: sin operación de venta = alquiler/temporario (ahí no van Silvia ni Pablo)
+const rotationOp = (p) => {
+  const ops = p?.operations || []
+  if (!ops.length) return undefined
+  const sale = ops.some((o) => /venta|sale/i.test(o?.operation_type || '') || o?.operation_id === 1)
+  return sale ? 'venta' : 'alquiler'
+}
+const RENT_EXCLUDED = /^(silvia|pablo)$/i
+
 export default function PropertyDetail({ property }) {
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
   const [lightboxIndex, setLightboxIndex] = useState(0)
@@ -136,11 +145,11 @@ export default function PropertyDetail({ property }) {
   // para repartir las consultas de WhatsApp entre todo el equipo.
   useEffect(() => {
     let cancelled = false
-    getNextWhatsAppAgent().then((agent) => {
+    getNextWhatsAppAgent(rotationOp(property)).then((agent) => {
       if (!cancelled && agent?.phone) setAssignedAgent(agent)
     })
     return () => { cancelled = true }
-  }, [])
+  }, [property?.id])
 
   const normalizePropertyTypeLabel = (text) => {
     if (!text || typeof text !== 'string') return text
@@ -166,7 +175,8 @@ export default function PropertyDetail({ property }) {
   const propertyPublicUrl = `https://www.silviafernandezpropiedades.com.ar/propiedad/${property.id}`
   // Si la rotación no respondió, no concentrar el fallback en una sola persona:
   // se sortea entre el equipo para no repetir siempre el mismo número.
-  const whatsappNumber = assignedAgent?.phone || FALLBACK_CONTACTS[Math.floor(Math.random() * FALLBACK_CONTACTS.length)].phone
+  const fallbackPool = rotationOp(property) === 'alquiler' ? FALLBACK_CONTACTS.filter((c) => !RENT_EXCLUDED.test(c.name)) : FALLBACK_CONTACTS
+  const whatsappNumber = assignedAgent?.phone || fallbackPool[Math.floor(Math.random() * fallbackPool.length)].phone
   const whatsappMessage = `Hola, consulto por esta propiedad: ${property.publication_title || propertyTypeName}\n\n${propertyPublicUrl}`
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
 
@@ -178,6 +188,7 @@ export default function PropertyDetail({ property }) {
       propertyId: String(property.id),
       propertyTitle: property.publication_title || propertyTypeName,
       assigned: Boolean(assignedAgent),
+      op: rotationOp(property),
     })
   }
 
@@ -378,25 +389,25 @@ export default function PropertyDetail({ property }) {
       key: 'bedrooms',
       icon: FaBed,
       value: bedrooms,
-      label: 'Dormitorios'
+      label: Number(bedrooms) === 1 ? 'Dormitorio' : 'Dormitorios'
     },
     bathrooms && {
       key: 'bathrooms',
       icon: FaBath,
       value: bathrooms,
-      label: 'Baños'
+      label: Number(bathrooms) === 1 ? 'Baño' : 'Baños'
     },
     parking && {
       key: 'parking',
       icon: FaCar,
       value: parking,
-      label: 'Cocheras'
+      label: Number(parking) === 1 ? 'Cochera' : 'Cocheras'
     },
     rooms && {
       key: 'rooms',
       icon: FaHome,
       value: rooms,
-      label: 'Ambientes'
+      label: Number(rooms) === 1 ? 'Ambiente' : 'Ambientes'
     },
     showMeasures && frontMeasure && {
       key: 'front_measure',
