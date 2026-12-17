@@ -7,6 +7,7 @@ import sessionsRouter from './api/session.router.js'; // Aquí importas el route
 import cookiesRouter from './api/Cookies.router.js';
 import contactRouter from './api/Contact.router.js';
 import whatsappRouter from './api/WhatsApp.router.js';
+import reservasFabiRouter from './api/ReservasFabi.router.js';
 import {getPropertyLocations} from '../controllers/property.controller.js';
 
 const router = express.Router();
@@ -19,6 +20,7 @@ router.use('/user', userRouter);
 router.use('/articule', articuleRouter);
 router.use('/contact', contactRouter);
 router.use('/whatsapp', whatsappRouter);
+router.use('/reservas-fabi', reservasFabiRouter); // planilla de temporada de Fabiana (aparte, con link)
 router.get('/locations', (req, res) => {
     getPropertyLocations(req, res);
 });

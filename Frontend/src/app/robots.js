@@ -4,6 +4,7 @@ export default function robots() {
       {
         userAgent: '*',
         allow: '/',
+        disallow: ['/reservas-fabi'],
       },
     ],
     sitemap: 'https://www.silviafernandezpropiedades.com.ar/sitemap.xml',

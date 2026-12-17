@@ -101,6 +101,15 @@ const nextConfig = {
           source: '/api/whatsapp/:path*',
           destination: 'http://localhost:3001/api/whatsapp/:path*',
         },
+        // Planilla de temporada de Fabiana: página aparte (sin menú ni login, se entra con el link)
+        {
+          source: '/api/reservas-fabi/:path*',
+          destination: 'http://localhost:3001/api/reservas-fabi/:path*',
+        },
+        {
+          source: '/reservas-fabi',
+          destination: '/reservas-fabi.html',
+        },
       ],
     }
   },
