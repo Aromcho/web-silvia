@@ -111,6 +111,9 @@ textarea.fld{height:auto;min-height:80px;padding:10px;resize:vertical}
 .chk input:checked{background:var(--mar)}
 .chk input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .lp.ok{background:var(--inb)}
+.lp .nn{grid-column:1/-1}
+.lp label.chk{display:flex}
+.casa>header .id{font-size:12px;color:var(--soft);margin-left:auto}
 @media(max-width:560px){.lp{grid-template-columns:1fr 1fr}.lp .hh{grid-column:1}.lp .cc{grid-column:2}}
 .empty{text-align:center;color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:32px 16px}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
@@ -288,7 +291,8 @@ function datalists() {
  const opts = (arr) => arr.map((v) => `<option value="${esc(v)}">`).join('');
  $('#dl-jefas').innerHTML = opts(S.config.jefas || []);
  $('#dl-personal').innerHTML = opts(S.config.personal || []);
- $('#dl-casas').innerHTML = opts(S.casas.map((c) => c.casa));
+ const casas = [...new Set([...S.casas.map((c) => c.casa), ...S.reservas.map((r) => r.casa)])].sort((a, b) => a.localeCompare(b, 'es'));
+ $('#dl-casas').innerHTML = opts(casas);
 }
 
 function renderMeses() {
@@ -349,7 +353,8 @@ function lpHtml(mv) {
  <label>Jefa<input class="fld" list="dl-jefas" data-f="jefa" value="${esc(l.jefa)}" placeholder="Elegí" autocomplete="off"></label>
  <label>Limpió<input class="fld" list="dl-personal" data-f="quien" value="${esc(l.quien)}" placeholder="Nombre" autocomplete="off"></label>
  <label class="hh">Horas<input class="fld" data-f="horas" inputmode="decimal" value="${esc(horasTxt(l.horas))}" placeholder="0"></label>
- <label class="chk cc"><input type="checkbox" data-f="hecha"${l.hecha ? ' checked' : ''}>Hecha</label></div>`;
+ <label class="chk cc"><input type="checkbox" data-f="hecha"${l.hecha ? ' checked' : ''}>Hecha</label>
+ <label class="nn">Observaciones<input class="fld" data-f="nota" value="${esc(l.nota)}" placeholder="Algo para anotar (sale en la hoja impresa)" autocomplete="off"></label></div>`;
 }
 function vDia() {
  if (!S.dia || ym(S.dia) !== S.mes) S.dia = ym(hoy) === S.mes ? hoy : `${S.mes}-01`;
@@ -361,7 +366,7 @@ function vDia() {
  const body = grupos.length ? grupos.map((g) => {
   g.sort((a, b) => (a.tipo === 'out' ? -1 : 1));
   const r0 = g[0].r;
-  return `<article class="casa"><header><b>${esc(r0.casa)}</b>${r0.localidad ? `<span class="loc">${esc(r0.localidad)}</span>` : ''}${g.some((x) => x.tipo === 'in') && g.some((x) => x.tipo === 'out') ? '<span class="tag">Recambio: sale y entra</span>' : ''}</header>
+  return `<article class="casa"><header><b>${esc(r0.casa)}</b>${r0.localidad ? `<span class="loc">${esc(r0.localidad)}</span>` : ''}${g.some((x) => x.tipo === 'in') && g.some((x) => x.tipo === 'out') ? '<span class="tag">Recambio: sale y entra</span>' : ''}${r0.crmPropertyId ? `<span class="id">ID ${esc(r0.crmPropertyId)}</span>` : ''}</header>
   ${g.map((mv) => {
    const r = mv.r; const wa = telLink(r.telefono);
    const det = [r.huesped || 'Sin nombre', r.personas ? `${r.personas} pers.` : '', mv.tipo === 'in' ? `hasta el ${corto(r.egreso)}` : `desde el ${corto(r.ingreso)}`].filter(Boolean).join(' · ');
@@ -566,7 +571,7 @@ function hojaDia(fecha, jefa, movs) {
  const rows = orden.map((m) => {
   const nueva = m.r.casa !== prev; prev = m.r.casa;
   const det = [m.r.huesped, m.r.personas ? `${m.r.personas} pers.` : ''].filter(Boolean).join(' · ');
-  return `<tr class="${nueva ? 'gs' : ''}"><td>${nueva ? `<b>${esc(m.r.casa)}</b>${m.r.localidad ? `<br><small>${esc(m.r.localidad)}</small>` : ''}` : ''}</td><td><b>${m.tipo === 'in' ? 'Entra' : 'Sale'}</b> ${esc(m.hora)}</td><td>${esc(det)}${m.r.notas ? `<br><small>${esc(m.r.notas)}</small>` : ''}</td><td>${esc(m.l.quien || '')}</td><td class="c">${esc(horasTxt(m.l.horas))}</td><td class="c">${m.l.hecha ? '✓' : ''}</td><td></td></tr>`;
+  return `<tr class="${nueva ? 'gs' : ''}"><td>${nueva ? `<b>${esc(m.r.casa)}</b>${m.r.localidad ? `<br><small>${esc(m.r.localidad)}</small>` : ''}` : ''}</td><td><b>${m.tipo === 'in' ? 'Entra' : 'Sale'}</b> ${esc(m.hora)}</td><td>${esc(det)}${m.r.notas ? `<br><small>${esc(m.r.notas)}</small>` : ''}</td><td>${esc(m.l.quien || '')}</td><td class="c">${esc(horasTxt(m.l.horas))}</td><td class="c">${m.l.hecha ? '✓' : ''}</td><td>${esc(m.l.nota || '')}</td></tr>`;
  }).join('');
  const blank = '<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(3);
  const nIn = movs.filter((m) => m.tipo === 'in').length;

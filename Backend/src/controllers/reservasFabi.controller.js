@@ -55,7 +55,11 @@ async function casasDelCrm() {
   if (Date.now() - casasCache.at < 5 * 60 * 1000) return casasCache.casas;
   const db = await crmDb();
   const props = await db.collection('properties').find(
-    { temporaryRental: { $type: 'object' }, deleted_at: null, status: { $nin: ['vendida', 'no_disponible'] } },
+    {
+      $or: [{ 'operations.operation_type': { $regex: /tempor/i } }, { temporaryRental: { $type: 'object' } }],
+      deleted_at: null,
+      status: { $nin: ['vendida', 'no_disponible'] },
+    },
     { projection: { id: 1, address: 1, publication_title: 1, 'temporaryRental.localidad': 1, 'temporaryRental.unitLabel': 1 } },
   ).toArray();
   const casas = props
