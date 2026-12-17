@@ -5,7 +5,8 @@ import { ReservaFabi, ReservaFabiConfig } from '../models/ReservaFabi.model.js';
 // /reservas-fabi: planilla de temporada de Fabiana, sin login. Se entra con el link que tiene la
 // clave (?k=…); la página la manda en el header x-clave. Acá solo está el hash: el repo es público.
 const CLAVE_HASH = 'c50bb81ef1ada00bf4ede095dc6881c4bf0fefcc6ac97ace48d05d872146dcdf';
-const CRM_DB = process.env.CRM_DB_NAME || 'crm_inmobiliaria';
+// La web usa otra base; el CRM vive en el Mongo local del VPS (igual que lo lee la Agenda)
+const CRM_URI = process.env.CRM_MONGO_URI || 'mongodb://127.0.0.1:27017/crm_inmobiliaria';
 const TEMPORADA = { desde: '2026-12-01', hasta: '2027-04-30' };
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:\d{2}$/;
@@ -34,6 +35,12 @@ function casaDe(p) {
   return unidad && !base.toLowerCase().includes(String(unidad).toLowerCase()) ? `${base} · ${unidad}` : base;
 }
 
+let crmConn = null;
+async function crmDb() {
+  if (!crmConn) crmConn = mongoose.createConnection(CRM_URI, { serverSelectionTimeoutMS: 5000 }).asPromise().catch((e) => { crmConn = null; throw e; });
+  return crmConn;
+}
+
 async function getConfig() {
   return ReservaFabiConfig.findOneAndUpdate(
     { clave: 'config' },
@@ -46,7 +53,7 @@ async function getConfig() {
 let casasCache = { at: 0, casas: [] };
 async function casasDelCrm() {
   if (Date.now() - casasCache.at < 5 * 60 * 1000) return casasCache.casas;
-  const db = mongoose.connection.useDb(CRM_DB, { useCache: true });
+  const db = await crmDb();
   const props = await db.collection('properties').find(
     { temporaryRental: { $type: 'object' }, deleted_at: null, status: { $nin: ['vendida', 'no_disponible'] } },
     { projection: { id: 1, address: 1, publication_title: 1, 'temporaryRental.localidad': 1, 'temporaryRental.unitLabel': 1 } },
@@ -153,7 +160,7 @@ export async function guardarConfig(req, res, next) {
 // ya se cargó o editó en la planilla.
 export async function importarDelCrm(req, res, next) {
   try {
-    const db = mongoose.connection.useDb(CRM_DB, { useCache: true });
+    const db = await crmDb();
     const props = await db.collection('properties').find(
       { 'temporaryRental.bookings.0': { $exists: true } },
       { projection: { id: 1, address: 1, publication_title: 1, 'temporaryRental.bookings': 1, 'temporaryRental.localidad': 1, 'temporaryRental.unitLabel': 1 } },
