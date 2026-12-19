@@ -337,10 +337,16 @@ export default function MapaPropiedades() {
         })
         map.on('error', (ev) => {
           // Un mosaico suelto que falla no es motivo para avisar; el estilo entero sí
-          if (ev?.error && !ev.sourceId && !map.isStyleLoaded()) setMapError(true)
+          if (ev?.error && !ev.sourceId && !map.isStyleLoaded()) {
+            console.error('[mapa]', ev.error)
+            setMapError(String(ev.error?.message || ev.error))
+          }
         })
       })
-      .catch(() => { if (!cancelled) setMapError(true) })
+      .catch((err) => {
+        console.error('[mapa]', err)
+        if (!cancelled) setMapError(String(err?.message || err || 'error'))
+      })
     return () => {
       cancelled = true
       markersRef.current.forEach((marker) => marker.remove())
@@ -624,7 +630,7 @@ export default function MapaPropiedades() {
             <div ref={mapEl} className="mp-map" role="region" aria-label="Mapa de propiedades" />
             {!mapReady && !mapError && <div className="mp-map-loading">Cargando el mapa…</div>}
             {mapError && (
-              <div className="mp-map-loading">No pudimos cargar el mapa. Probá de nuevo en un rato.</div>
+              <div className="mp-map-loading" data-error={mapError}>No pudimos cargar el mapa. Probá de nuevo en un rato.</div>
             )}
             {moved && mapReady && (
               <button type="button" className="mp-here" onClick={searchHere}>

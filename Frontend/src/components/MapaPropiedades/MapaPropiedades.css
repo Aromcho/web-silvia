@@ -165,7 +165,8 @@
   isolation: isolate;
 }
 
-.mp-map {
+/* Más específico que .maplibregl-map (position: relative), que si no deja el mapa con alto 0 */
+.mp-map-wrap .mp-map {
   position: absolute;
   inset: 0;
 }
