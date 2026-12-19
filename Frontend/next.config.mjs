@@ -47,12 +47,6 @@ const nextConfig = {
         destination: '/nosotros',
         permanent: true,
       },
-      // El mapa se sacó de la web: su URL lleva al listado
-      {
-        source: '/mapa',
-        destination: '/propiedades',
-        permanent: true,
-      },
       // Un solo buscador: los listados viejos abren /propiedades con su filtro puesto.
       // (Las páginas por zona, /lotes-terrenos/mar-azul y demás, siguen existiendo.)
       {

@@ -163,6 +163,14 @@ export const getPropertiesWithVideos = async () => {
 };
 
 /**
+ * Mapa: propiedades disponibles o reservadas con ubicación, con hasta 4 fotos cada una.
+ * @returns {Promise<object[]>}
+ */
+export const getPropertiesForMap = async () => {
+  return fetchFromAPI('/mapa', {}, { cache: 'no-store' });
+};
+
+/**
  * Obtener barrios/vecindarios disponibles
  * Retorna lista de ciudades agrupadas por cantidad de propiedades
  * @returns {Promise<array>} Lista de barrios

@@ -542,6 +542,50 @@ const getPropertiesWithVideos = async (_req, res) => {
   }
 };
 
+// Mapa (/mapa): todas las propiedades disponibles o reservadas que tienen ubicación, con lo justo
+// para el pin y la tarjeta (hasta 4 fotos). Vendidas y alquiladas no salen.
+const MAP_PHOTOS = 4;
+const isMapPhoto = (photo) => photo && !photo.is_blueprint && String(photo.description || '').trim().toLowerCase() !== 'pf';
+
+const getPropertiesForMap = async (_req, res) => {
+  try {
+    const docs = await Property.find(
+      {
+        status: { $nin: NOT_AVAILABLE_STATUSES },
+        geo_lat: { $nin: [null, 0] },
+        geo_long: { $nin: [null, 0] },
+      },
+      {
+        id: 1, publication_title: 1, type: 1, location: 1, address: 1, operations: 1, photos: 1,
+        geo_lat: 1, geo_long: 1, distanciaMar: 1, suite_amount: 1, room_amount: 1, bathroom_amount: 1,
+        total_surface: 1, surface: 1, roofed_surface: 1, front_measure: 1, depth_measure: 1, status: 1,
+        guests_capacity: 1, guests_capacity_label: 1, aptoCredito: 1, aptoFinanciacion: 1,
+        credit_eligible: 1, is_starred: 1, updatedAt: 1, _id: 0,
+      },
+    ).sort({ is_starred: -1, updatedAt: -1, id: -1 }).lean();
+
+    const items = docs
+      .filter((doc) => Number.isFinite(Number(doc.geo_lat)) && Number.isFinite(Number(doc.geo_long)))
+      .map((doc) => {
+        const photos = (Array.isArray(doc.photos) ? doc.photos : []).filter(isMapPhoto);
+        const cover = photos.find((photo) => photo.is_front_cover);
+        const ordered = cover ? [cover, ...photos.filter((photo) => photo !== cover)] : photos;
+        return {
+          ...doc,
+          photos: ordered.slice(0, MAP_PHOTOS).map((photo) => ({
+            image: photo.image, thumb: photo.thumb, original: photo.original, is_front_cover: photo.is_front_cover,
+          })),
+        };
+      });
+
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json(items);
+  } catch (error) {
+    console.error('Error al obtener las propiedades del mapa:', error);
+    res.status(500).json({ message: 'Error al obtener el mapa' });
+  }
+};
+
 // Sitemap (W6): todas las fichas disponibles con su última modificación, para que Google las indexe
 const getSitemapEntries = async (_req, res) => {
   try {
@@ -657,6 +701,7 @@ export {
   getRelatedProperties,
   getSimilarToRemoved,
   getPropertiesWithVideos,
+  getPropertiesForMap,
   getSitemapEntries,
   getNeighborhoods,
   getFavorites,
