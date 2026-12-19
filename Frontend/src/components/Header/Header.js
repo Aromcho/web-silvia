@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { href: '/propiedades?zona=mar-de-las-pampas', label: 'Mar de las Pampas', search: 'mar-de-las-pampas' },
   { href: '/propiedades?type=Complejo', label: 'Complejos', search: 'complejos' },
   { href: '/videos', label: 'Videos' },
+  { href: '/mapa', label: 'Mapa' },
   { href: '/nosotros', label: 'Nosotros' },
 ];
 
