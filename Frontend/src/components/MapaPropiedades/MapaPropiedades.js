@@ -366,10 +366,13 @@ export default function MapaPropiedades() {
     // Primera vez con datos: se encuadran todas las propiedades
     if (!fittedRef.current && filtered.length > 0) {
       fittedRef.current = true
-      const lngs = filtered.map((entry) => entry.coords.lng)
-      const lats = filtered.map((entry) => entry.coords.lat)
-      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
-        padding: 60, maxZoom: 14, duration: 0,
+      // Se encuadra donde está la mayoría (sin las pocas que quedan lejos, que alejarían todo el mapa)
+      const lngs = filtered.map((entry) => entry.coords.lng).sort((a, b) => a - b)
+      const lats = filtered.map((entry) => entry.coords.lat).sort((a, b) => a - b)
+      const at = (list, q) => list[Math.min(list.length - 1, Math.max(0, Math.round((list.length - 1) * q)))]
+      const cut = filtered.length >= 20 ? 0.05 : 0
+      map.fitBounds([[at(lngs, cut), at(lats, cut)], [at(lngs, 1 - cut), at(lats, 1 - cut)]], {
+        padding: 50, maxZoom: 14, duration: 0,
       })
     }
   }, [filtered, tab, mapReady])
