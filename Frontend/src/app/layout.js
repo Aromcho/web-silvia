@@ -3,6 +3,10 @@ import Header from "../components/Header/Header";
 import Footer from "../components/Footer/Footer";
 import Script from "next/script";
 import AttributionCapture from "../components/Attribution/AttributionCapture";
+// Navidad (se apaga sola después de Reyes; ver components/Navidad/Navidad.js)
+import Navidad from "../components/Navidad/Navidad";
+import { NAVIDAD_SCRIPT } from "../components/Navidad/navidadScript";
+import "../components/Navidad/Navidad.css";
 
 const SITE = "https://www.silviafernandezpropiedades.com.ar";
 // Píxel de Meta creado en Events Manager (negocio «silvia alejandra»); la variable de entorno lo puede reemplazar
@@ -102,8 +106,10 @@ const ORGANIZATION_JSON_LD = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es-AR">
+    <html lang="es-AR" suppressHydrationWarning>
       <head>
+        {/* Navidad */}
+        <script dangerouslySetInnerHTML={{ __html: NAVIDAD_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
@@ -141,6 +147,9 @@ export default function RootLayout({ children }) {
 
         {/* Origen de cada consulta (X6) */}
         <AttributionCapture />
+
+        {/* Navidad */}
+        <Navidad />
 
         {/* Meta Pixel (dataset «Silvia Fernández Propiedades»). El ID es público: va en el HTML de todas formas */}
         {META_PIXEL_ID && (

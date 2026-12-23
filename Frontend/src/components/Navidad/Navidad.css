@@ -1,0 +1,542 @@
+/* ── Navidad ──
+   Todo cuelga de html[data-navidad]: sin ese atributo (después de Reyes) la web queda igual que siempre
+   y no se descarga ninguna imagen. Ver Navidad.js para sacarlo del código. */
+
+.navidad-hero {
+  display: none;
+}
+
+@keyframes navidad-titila {
+  from { opacity: 1; }
+  to { opacity: 0.25; }
+}
+
+@keyframes navidad-hamaca {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+
+/* ── Menú: guirnalda de pino en el home y en los listados ── */
+html[data-navidad] body:has(.hero, .page-hero) .header::before,
+html[data-navidad] body:has(.hero, .page-hero) .header::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 29px);
+  left: 32px;
+  right: 32px;
+  z-index: 0;
+  height: 92px;
+  background: url('/assets/navidad/guirnalda.webp') 0 0 / 472px 92px round;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+html[data-navidad] body:has(.hero, .page-hero) .header::after {
+  background-image: url('/assets/navidad/guirnalda-luces.webp');
+  animation: navidad-titila 1.7s ease-in-out infinite alternate;
+}
+
+html[data-navidad][data-navidad-scroll] body:has(.hero, .page-hero) .header::before,
+html[data-navidad][data-navidad-scroll] body:has(.hero, .page-hero) .header::after {
+  opacity: 0;
+  transform: translateY(-24px);
+  animation: none;
+}
+
+/* Logo, links, botón y menú desplegado quedan por delante de la guirnalda */
+html[data-navidad] .header .container-hero {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Menú: gorrito en el logo en el resto de las páginas (ficha, etc.) ── */
+html[data-navidad] body:not(:has(.hero, .page-hero)) .header .logo {
+  position: relative;
+}
+
+html[data-navidad] body:not(:has(.hero, .page-hero)) .header .logo::after {
+  content: '';
+  position: absolute;
+  top: -17px;
+  left: -11px;
+  width: 38px;
+  height: 30px;
+  background: url('/assets/navidad/gorrito.webp') center / 100% 100% no-repeat;
+  transform: rotate(-32deg);
+  transform-origin: 43% 86%;
+  filter: drop-shadow(0 1.5px 2px rgba(0, 30, 20, 0.35));
+  pointer-events: none;
+}
+
+/* ── Home: luces y adornos ── */
+html[data-navidad] .hero-overlay {
+  background: linear-gradient(180deg, rgba(3, 24, 30, 0.8) 0%, rgba(2, 34, 30, 0.54) 45%, rgba(0, 28, 22, 0.7) 100%);
+}
+
+html[data-navidad] .navidad-hero {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: block;
+  height: 340px;
+  background: url('/assets/navidad/luces-hero.webp') center 8px / max(100%, 1200px) auto no-repeat;
+  pointer-events: none;
+}
+
+html[data-navidad] .navidad-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/assets/navidad/luces-hero-titila.webp') center 8px / max(100%, 1200px) auto no-repeat;
+  animation: navidad-titila 1.7s ease-in-out infinite alternate;
+}
+
+/* Cada adorno: el hilo sale del menú y la bolita va en la punta */
+html[data-navidad] .navidad-colgante {
+  --lado: max(20px, calc((100% - 1400px) / 2 + 20px));
+  position: absolute;
+  top: 70px;
+  width: var(--ancho);
+  height: var(--largo);
+  background:
+    var(--adorno) center bottom / 100% auto no-repeat,
+    linear-gradient(#e8cf8f, #e8cf8f) center top / 1.5px calc(100% - var(--ancho)) no-repeat;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4));
+  transform-origin: 50% 0;
+  animation: navidad-hamaca 3.4s ease-in-out infinite alternate;
+}
+
+html[data-navidad] .navidad-colgante--roja {
+  --adorno: url('/assets/navidad/bolita-roja.webp');
+  --ancho: 54px;
+  --largo: 118px;
+  left: calc(var(--lado) + 44px);
+}
+
+html[data-navidad] .navidad-colgante--dorada {
+  --adorno: url('/assets/navidad/bolita-dorada.webp');
+  --ancho: 36px;
+  --largo: 96px;
+  left: calc(var(--lado) + 108px);
+  animation-duration: 2.8s;
+}
+
+html[data-navidad] .navidad-colgante--estrella {
+  --adorno: url('/assets/navidad/estrella.webp');
+  --ancho: 44px;
+  --largo: 92px;
+  right: calc(var(--lado) + 104px);
+  animation-duration: 3s;
+}
+
+html[data-navidad] .navidad-colgante--verde {
+  --adorno: url('/assets/navidad/bolita-verde.webp');
+  --ancho: 54px;
+  --largo: 120px;
+  right: calc(var(--lado) + 40px);
+}
+
+/* Con lugar a los costados del título, los de afuera cuelgan más */
+@media (min-width: 1400px) {
+  html[data-navidad] .navidad-colgante--roja { --largo: 186px; }
+  html[data-navidad] .navidad-colgante--verde { --largo: 206px; }
+  html[data-navidad] .navidad-colgante--estrella { --largo: 114px; }
+}
+
+/* «Nuestra selección»: estrellas de mar y ramita al lado del título */
+html[data-navidad] .featured-stars svg {
+  width: 21px;
+  height: 21px;
+  background: url('/assets/navidad/estrella.webp') center / contain no-repeat;
+}
+
+html[data-navidad] .featured-stars svg:nth-child(odd) { transform: rotate(-7deg); }
+html[data-navidad] .featured-stars svg:nth-child(even) { transform: rotate(11deg); }
+html[data-navidad] .featured-stars svg path { display: none; }
+
+html[data-navidad] .property-section--featured .section-title::after {
+  content: '';
+  display: inline-block;
+  width: 118px;
+  height: 70px;
+  margin: -20px 0 -22px 10px;
+  background: url('/assets/navidad/ramita.webp') center / contain no-repeat;
+  vertical-align: middle;
+}
+
+/* ── Tarjetas ── */
+html[data-navidad] {
+  --navidad-gap: 16px;
+}
+
+html[data-navidad] .search-page {
+  --navidad-gap: 24px;
+}
+
+/* Lo que sobresale (gorrito y luces) no se corta; la foto recorta sus propias esquinas */
+html[data-navidad] .modern-property-card {
+  overflow: visible;
+  isolation: isolate;
+}
+
+html[data-navidad] .modern-property-card .property-image {
+  border-radius: 19px 19px 0 0;
+}
+
+html[data-navidad] .modern-property-card::before {
+  content: '';
+  position: absolute;
+  top: -46px;
+  left: -17px;
+  z-index: 6;
+  width: 74px;
+  height: 58px;
+  background: url('/assets/navidad/gorrito.webp') center / 100% 100% no-repeat;
+  transform: rotate(-24deg);
+  transform-origin: 43% 86%;
+  filter: drop-shadow(0 3px 3px rgba(0, 30, 20, 0.35));
+  transition: transform 0.4s cubic-bezier(0.34, 1.7, 0.5, 1);
+  pointer-events: none;
+}
+
+/* Las luces cruzan el espacio entre tarjetas: cada una dibuja su tramo hasta la mitad del hueco */
+html[data-navidad] .modern-property-card::after,
+html[data-navidad] .modern-property-card .property-image::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: calc(var(--navidad-gap) / -2 - 1px);
+  right: calc(var(--navidad-gap) / -2 - 1px);
+  z-index: 2;
+  height: 76px;
+  background: url('/assets/navidad/luces-card.webp') 0 0 / 100% auto no-repeat;
+  pointer-events: none;
+}
+
+html[data-navidad] .modern-property-card .property-image::after {
+  background-image: url('/assets/navidad/luces-card-titila.webp');
+  animation: navidad-titila 1.7s ease-in-out infinite alternate;
+}
+
+/* Con el mapa abierto sobre la foto, sin luces */
+html[data-navidad] .modern-property-card:has(.property-image--map)::after,
+html[data-navidad] .modern-property-card .property-image--map::after {
+  display: none;
+}
+
+html[data-navidad] .modern-property-card .property-badge {
+  z-index: 3;
+}
+
+/* La cinta RESERVADO / VENDIDO usa la misma esquina que el gorrito */
+html[data-navidad] .modern-property-card:has(.status-ribbon)::before {
+  display: none;
+}
+
+/* El pin del mapa es una bolita colgada (mismo botón y misma área táctil) */
+html[data-navidad] .modern-property-card .property-map-pin,
+html[data-navidad] .modern-property-card .property-map-pin:hover,
+html[data-navidad] .modern-property-card .property-map-pin.active {
+  --bolita: url('/assets/navidad/bolita-roja.webp');
+  top: 20px;
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+  transform-origin: 50% -20px;
+}
+
+html[data-navidad] .modern-property-card .property-map-pin::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: -1px;
+  z-index: -1;
+  width: 46px;
+  height: 66px;
+  background:
+    var(--bolita) center bottom / 46px auto no-repeat,
+    linear-gradient(#e8cf8f, #e8cf8f) center top / 1.5px 12px no-repeat;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.35));
+}
+
+html[data-navidad] .modern-property-card .property-map-pin svg {
+  position: relative;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+html[data-navidad] .properties-group > .modern-property-card:nth-child(3n + 2) .property-map-pin,
+html[data-navidad] .properties-grid > .modern-property-card:nth-child(3n + 2) .property-map-pin,
+html[data-navidad] .properties-grid > div:nth-child(3n + 2) > .modern-property-card .property-map-pin {
+  --bolita: url('/assets/navidad/bolita-dorada.webp');
+}
+
+html[data-navidad] .properties-group > .modern-property-card:nth-child(3n) .property-map-pin,
+html[data-navidad] .properties-grid > .modern-property-card:nth-child(3n) .property-map-pin,
+html[data-navidad] .properties-grid > div:nth-child(3n) > .modern-property-card .property-map-pin {
+  --bolita: url('/assets/navidad/bolita-verde.webp');
+}
+
+@media (hover: hover) {
+  html[data-navidad] .modern-property-card:hover::before {
+    transform: translateY(-6px) rotate(-33deg);
+  }
+
+  html[data-navidad] .modern-property-card .property-map-pin:hover {
+    transform: rotate(9deg);
+  }
+}
+
+/* Carruseles del home: lugar arriba y a los costados para el gorrito (el scroll lo recortaba) */
+html[data-navidad] .properties-section .section-header {
+  margin-bottom: 50px;
+}
+
+html[data-navidad] .properties-scroll-container {
+  margin-top: -56px;
+  margin-right: -20px;
+  margin-left: -20px;
+  padding-top: 56px;
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+/* Listados: aire entre filas para que el gorrito no toque la tarjeta de arriba */
+html[data-navidad] .search-page .properties-grid,
+html[data-navidad] .properties-grid-container .properties-grid {
+  row-gap: 58px;
+  padding-top: 26px;
+}
+
+/* El título de la franja verde baja un poco para no chocar con la guirnalda */
+html[data-navidad] .page-hero::before {
+  content: '';
+  display: block;
+  height: 18px;
+}
+
+/* Vista de lista (foto al costado): solo gorrito y bolita */
+@media (min-width: 769px) {
+  html[data-navidad] .list-view .modern-property-card .property-image {
+    border-radius: 19px 0 0 19px;
+  }
+
+  html[data-navidad] .list-view .modern-property-card::after,
+  html[data-navidad] .list-view .modern-property-card .property-image::after {
+    display: none;
+  }
+}
+
+/* ── Ficha ── */
+html[data-navidad] .property-detail-page .property-gallery,
+html[data-navidad] .property-detail-page .contact-card {
+  position: relative;
+}
+
+html[data-navidad] .property-detail-page .property-gallery::before {
+  content: '';
+  position: absolute;
+  top: -64px;
+  right: -22px;
+  z-index: 3;
+  width: 104px;
+  height: 82px;
+  background: url('/assets/navidad/gorrito.webp') center / 100% 100% no-repeat;
+  transform: rotate(20deg);
+  transform-origin: 43% 86%;
+  filter: drop-shadow(0 4px 4px rgba(0, 30, 20, 0.35));
+  pointer-events: none;
+}
+
+/* Moño en la caja de contacto (en alquiler temporario no va: taparía la flecha del calendario) */
+html[data-navidad] .property-detail-page .contact-card::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  right: -20px;
+  z-index: 2;
+  width: 78px;
+  height: 57px;
+  background: url('/assets/navidad/mono.webp') center / contain no-repeat;
+  transform: rotate(34deg);
+  filter: drop-shadow(0 3px 4px rgba(0, 30, 20, 0.3));
+  pointer-events: none;
+}
+
+/* «+N fotos» envuelto para regalo */
+html[data-navidad] .property-detail-page .more-photos {
+  position: relative;
+  align-items: flex-end;
+  padding: 0 6px 16px 46px;
+  background:
+    linear-gradient(90deg, #9a1120 0%, #d42633 18%, #ef4a51 46%, #cf1f2c 78%, #8f0f1c 100%) 28px 0 / 15px 100% no-repeat,
+    linear-gradient(180deg, #9a1120 0%, #d42633 18%, #ef4a51 46%, #cf1f2c 78%, #8f0f1c 100%) 0 24px / 100% 15px no-repeat,
+    linear-gradient(135deg, var(--primary-color), #006b4d);
+  text-align: center;
+  line-height: 1.2;
+}
+
+html[data-navidad] .property-detail-page .more-photos::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -7px;
+  width: 86px;
+  height: 63px;
+  background: url('/assets/navidad/mono.webp') center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+/* El ícono de la casita (Ambientes) también se pone el gorrito */
+html[data-navidad] .property-detail-page .feature-item:has(.feature-icon path[d^='M280.37'])::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 24px);
+  width: 27px;
+  height: 21px;
+  background: url('/assets/navidad/gorrito.webp') center / 100% 100% no-repeat;
+  transform: rotate(-26deg);
+  pointer-events: none;
+}
+
+/* ── Tablet y celular ── */
+@media (max-width: 1024px) {
+  html[data-navidad] .property-detail-page .property-gallery::before {
+    right: -12px;
+  }
+
+  html[data-navidad] .property-detail-page .more-photos {
+    padding: 0 4px 10px 34px;
+    background-position: 20px 0, 0 17px, 0 0;
+    background-size: 11px 100%, 100% 11px, auto;
+    font-size: 0.85rem;
+  }
+
+  html[data-navidad] .property-detail-page .more-photos::after {
+    top: -7px;
+    left: -6px;
+    width: 62px;
+    height: 46px;
+  }
+}
+
+@media (max-width: 768px) {
+  html[data-navidad] .search-page {
+    --navidad-gap: 0px;
+  }
+
+  html[data-navidad] body:has(.hero, .page-hero) .header::before,
+  html[data-navidad] body:has(.hero, .page-hero) .header::after {
+    top: calc(100% - 20px);
+    left: 22px;
+    right: 22px;
+    height: 62px;
+    background-size: 318px 62px;
+  }
+
+  html[data-navidad] .navidad-hero {
+    height: 200px;
+    background-position: center 34px;
+    background-size: 760px auto;
+  }
+
+  html[data-navidad] .navidad-hero::before {
+    background-position: center 34px;
+    background-size: 760px auto;
+  }
+
+  html[data-navidad] .navidad-colgante {
+    top: 66px;
+  }
+
+  html[data-navidad] .navidad-colgante--roja { --ancho: 32px; --largo: 62px; left: 26px; }
+  html[data-navidad] .navidad-colgante--estrella { --ancho: 28px; --largo: 54px; right: 30px; }
+  html[data-navidad] .navidad-colgante--dorada,
+  html[data-navidad] .navidad-colgante--verde { display: none; }
+
+  html[data-navidad] .property-section--featured .section-title::after {
+    width: 84px;
+    height: 50px;
+    margin: -14px 0 -16px 6px;
+  }
+
+  html[data-navidad] .modern-property-card::before {
+    top: -39px;
+    left: -11px;
+    width: 62px;
+    height: 49px;
+  }
+
+  html[data-navidad] .properties-section .section-header {
+    margin-bottom: 40px;
+  }
+
+  html[data-navidad] .properties-scroll-container {
+    margin-top: -46px;
+    margin-right: -16px;
+    margin-left: -16px;
+    padding-top: 46px;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  html[data-navidad] .search-page .properties-grid,
+  html[data-navidad] .properties-grid-container .properties-grid {
+    row-gap: 46px;
+    padding-top: 22px;
+  }
+
+  /* En el celular el gorrito va en el recuadro del precio: arriba de la foto lo tapa el menú */
+  html[data-navidad] .property-detail-page .property-gallery::before {
+    display: none;
+  }
+
+  html[data-navidad] .property-detail-page .title-mobile .property-price-row {
+    position: relative;
+  }
+
+  html[data-navidad] .property-detail-page .title-mobile .property-price-row::after {
+    content: '';
+    position: absolute;
+    top: -31px;
+    right: -8px;
+    width: 54px;
+    height: 42px;
+    background: url('/assets/navidad/gorrito.webp') center / 100% 100% no-repeat;
+    transform: rotate(20deg);
+    transform-origin: 43% 86%;
+    filter: drop-shadow(0 2px 3px rgba(0, 30, 20, 0.35));
+    pointer-events: none;
+  }
+
+  html[data-navidad] .property-detail-page .contact-card::after {
+    right: -10px;
+    width: 66px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-navidad] .header::after,
+  html[data-navidad] .navidad-hero::before,
+  html[data-navidad] .navidad-colgante,
+  html[data-navidad] .modern-property-card .property-image::after {
+    animation: none !important;
+  }
+
+  html[data-navidad] .modern-property-card::before {
+    transition: none;
+  }
+}
+
+@media print {
+  html[data-navidad] .header::before,
+  html[data-navidad] .header::after,
+  html[data-navidad] .modern-property-card::before,
+  html[data-navidad] .modern-property-card::after {
+    display: none !important;
+  }
+}

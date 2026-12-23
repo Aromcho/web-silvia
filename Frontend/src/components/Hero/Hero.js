@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { autocompleteProperties } from '../../services/propertyService';
 import { FaHome, FaMapMarkerAlt, FaBuilding, FaStore } from 'react-icons/fa';
 import { searchHref } from '../../helpers/searchFilters';
+import NavidadHero from '../Navidad/NavidadHero'; // Navidad
 import './Hero.css';
 
 const Hero = () => {
@@ -138,6 +139,9 @@ const Hero = () => {
         </video>
         <div className="hero-overlay"></div>
       </div>
+
+      {/* Navidad */}
+      <NavidadHero />
 
       {/* Hero Content */}
       <div className="hero-content">
