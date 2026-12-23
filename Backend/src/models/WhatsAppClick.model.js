@@ -8,6 +8,7 @@ const schema = new Schema({
   propertyId: { type: String },
   propertyTitle: { type: String },
   assigned: { type: Boolean, default: false }, // true si el número vino de la rotación automática
+  repeat: { type: Boolean, default: false }, // true si el visitante ya había consultado y siguió con el mismo asesor
   // Origen del visitante (X6): canal (meta-ads, google, instagram, directo…), código «Ref.» que va
   // en el mensaje, utm_* y sitio desde el que llegó
   channel: { type: String, default: 'directo', index: true },

@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { getNextWhatsAppAgent, logWhatsAppClick } from '../../services/whatsappService';
+import { getNextWhatsAppAgent, logWhatsAppClick, onStickyAgentChange } from '../../services/whatsappService';
 import './WhatsAppChat.css';
 
 const contacts = [
@@ -20,14 +20,17 @@ const WhatsAppChat = ({ isOpen: externalIsOpen, onClose, propertyTitle = '', pro
   const [assignedAgent, setAssignedAgent] = useState(null);
 
   // Cuando el visitante escribe sin elegir "Alquileres/Ventas/Ver Todos", el mensaje
-  // se manda al agente asignado por rotación en vez de siempre a la misma persona.
+  // se manda al agente asignado por rotación en vez de siempre a la misma persona. Se vuelve a
+  // pedir al abrir el chat: si el visitante ya consultó desde una ficha, sigue con ese asesor.
   useEffect(() => {
     let cancelled = false;
-    getNextWhatsAppAgent().then((agent) => {
+    const load = () => getNextWhatsAppAgent().then((agent) => {
       if (!cancelled && agent?.phone) setAssignedAgent(agent);
     });
-    return () => { cancelled = true; };
-  }, []);
+    load();
+    const off = onStickyAgentChange(load);
+    return () => { cancelled = true; off(); };
+  }, [isOpen]);
 
   useEffect(() => {
     // Mostrar la burbuja después de 2 segundos solo si no hay control externo

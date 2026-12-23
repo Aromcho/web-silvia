@@ -52,7 +52,8 @@ export default function PropertyUnavailable() {
   const similarTitle = place ? `Opciones parecidas en ${place}` : 'Opciones que te pueden interesar'
 
   const handleWhatsApp = async () => {
-    const agent = await getNextWhatsAppAgent()
+    const op = operation.startsWith('alquiler') ? 'alquiler' : operation === 'venta' ? 'venta' : undefined
+    const agent = await getNextWhatsAppAgent(op)
     const phone = agent?.phone || DEFAULT_PHONE
     const text = id
       ? `Hola, entré a la ficha #${id} y ya no está disponible. Busco algo parecido${lookingFor ? ` (${lookingFor})` : ''}.`
@@ -63,6 +64,7 @@ export default function PropertyUnavailable() {
       source: 'ficha-no-disponible',
       propertyId: id || undefined,
       assigned: Boolean(agent),
+      op,
     })
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
   }

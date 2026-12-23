@@ -16,7 +16,7 @@ import {
   FaTimes,
   FaExternalLinkAlt
 } from 'react-icons/fa'
-import { getNextWhatsAppAgent, logWhatsAppClick } from '../../services/whatsappService'
+import { getNextWhatsAppAgent, logWhatsAppClick, rotationOpOf } from '../../services/whatsappService'
 import {
   formatOperationPrice,
   formatPropertyPrice,
@@ -416,7 +416,10 @@ export default function PropertyCard({ property }) {
               e.stopPropagation()
               const propertyUrl = `https://www.silviafernandezpropiedades.com.ar/propiedad/${property.id}`
               const messageText = `Hola, me interesa esta propiedad: ${propertyTitle}`
-              const agent = await getNextWhatsAppAgent()
+              // Misma rotación que la ficha (en alquiler sin Silvia ni Pablo) y mismo asesor
+              // si el visitante ya consultó antes
+              const op = rotationOpOf(property)
+              const agent = await getNextWhatsAppAgent(op)
               const phone = agent?.phone || '5492255626092'
               logWhatsAppClick({
                 name: agent?.name,
@@ -425,6 +428,7 @@ export default function PropertyCard({ property }) {
                 propertyId: String(property.id),
                 propertyTitle,
                 assigned: Boolean(agent),
+                op,
               })
               window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`${messageText}\n\n${propertyUrl}`)}`, '_blank')
             }}

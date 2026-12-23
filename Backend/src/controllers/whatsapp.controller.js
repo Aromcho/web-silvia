@@ -43,6 +43,15 @@ export const getNextAgent = async (req, res, next) => {
       return res.status(404).json({ message: 'No hay contactos de WhatsApp activos' });
     }
 
+    // ?prefer=<teléfono>: el visitante ya consultó antes desde este dispositivo. Sigue con el
+    // mismo asesor (si sigue activo y le corresponde a esta operación) y el turno no se mueve.
+    const digits = (v) => String(v || '').replace(/\D/g, '');
+    const prefer = digits(req.query.prefer);
+    if (prefer) {
+      const same = contacts.find((c) => digits(c.phone) === prefer);
+      if (same) return res.json({ name: same.name, phone: same.phone, sticky: true });
+    }
+
     // ?peek=1: solo mira quién está de turno (la web lo muestra al abrir la página). El turno pasa
     // al siguiente cuando alguien consulta de verdad (logClick con assigned), no por cada visita.
     if (req.query.peek) {
@@ -70,7 +79,7 @@ export const getNextAgent = async (req, res, next) => {
 // haya salido de la rotación automática o que el visitante haya elegido el contacto a mano.
 export const logClick = async (req, res, next) => {
   try {
-    const { name, phone, source, propertyId, propertyTitle, assigned, attribution, op } = req.body || {};
+    const { name, phone, source, propertyId, propertyTitle, assigned, attribution, op, repeat } = req.body || {};
     if (!phone) {
       return res.status(400).json({ message: 'phone es requerido' });
     }
@@ -85,6 +94,7 @@ export const logClick = async (req, res, next) => {
       propertyId,
       propertyTitle,
       assigned: Boolean(assigned),
+      repeat: Boolean(repeat),
       channel: clean(a.channel, 40) || 'directo',
       ref: clean(a.code, 6),
       utm: { source: clean(a.source), medium: clean(a.medium), campaign: clean(a.campaign), content: clean(a.content), term: clean(a.term) },
@@ -92,8 +102,10 @@ export const logClick = async (req, res, next) => {
       landing: clean(a.landing, 200),
     });
     await WhatsAppContact.updateOne({ phone }, { $inc: { totalClicks: 1 } });
-    // La consulta real hace avanzar el turno: la próxima persona ve al siguiente asesor
-    if (assigned) {
+    // La consulta real de un visitante nuevo hace avanzar el turno: la próxima persona ve al
+    // siguiente asesor. Si es alguien que vuelve a consultar (repeat), sigue con el mismo y el
+    // turno no se mueve.
+    if (assigned && !repeat) {
       await WhatsAppRotation.updateOne({ key: rotationKey(op) }, { $inc: { cursor: 1 } }, { upsert: true });
     }
 

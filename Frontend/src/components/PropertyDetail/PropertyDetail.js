@@ -32,7 +32,7 @@ import {
 import { FaWandMagicSparkles } from 'react-icons/fa6'
 import Print from '../Print/Print'
 import TemporaryRentalCalendarCard from './TemporaryRentalCalendarCard'
-import { getNextWhatsAppAgent, logWhatsAppClick } from '../../services/whatsappService'
+import { getNextWhatsAppAgent, logWhatsAppClick, rotationOpOf, onStickyAgentChange } from '../../services/whatsappService'
 import { getAttribution } from '../../services/attribution'
 import {
   isOperationPriceHidden,
@@ -71,12 +71,7 @@ const FALLBACK_CONTACTS = [
 ]
 
 // Rotación de WhatsApp: sin operación de venta = alquiler/temporario (ahí no van Silvia ni Pablo)
-const rotationOp = (p) => {
-  const ops = p?.operations || []
-  if (!ops.length) return undefined
-  const sale = ops.some((o) => /venta|sale/i.test(o?.operation_type || '') || o?.operation_id === 1)
-  return sale ? 'venta' : 'alquiler'
-}
+const rotationOp = rotationOpOf
 const RENT_EXCLUDED = /^(silvia|pablo)$/i
 
 export default function PropertyDetail({ property }) {
@@ -141,14 +136,17 @@ export default function PropertyDetail({ property }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [reelModal])
 
-  // Cada vista de ficha de propiedad recibe un agente distinto por rotación,
-  // para repartir las consultas de WhatsApp entre todo el equipo.
+  // Asesor por rotación para repartir las consultas entre el equipo. El visitante que ya consultó
+  // desde este dispositivo sigue con el mismo asesor en todas las fichas (también si las tiene
+  // abiertas en otras pestañas y consulta en una).
   useEffect(() => {
     let cancelled = false
-    getNextWhatsAppAgent(rotationOp(property)).then((agent) => {
+    const load = () => getNextWhatsAppAgent(rotationOp(property)).then((agent) => {
       if (!cancelled && agent?.phone) setAssignedAgent(agent)
     })
-    return () => { cancelled = true }
+    load()
+    const off = onStickyAgentChange(load)
+    return () => { cancelled = true; off() }
   }, [property?.id])
 
   const normalizePropertyTypeLabel = (text) => {
