@@ -51,23 +51,34 @@ html[data-navidad] .header .container-hero {
   z-index: 1;
 }
 
-/* ── Menú: gorrito en el logo en el resto de las páginas (ficha, etc.) ── */
-html[data-navidad] body:not(:has(.hero, .page-hero)) .header .logo {
-  position: relative;
+/* ── Logo navideño en el menú y en el pie ──
+   Se cambia por CSS sobre la misma <img> (la original queda corrida afuera del recuadro y se ve el fondo),
+   así vuelve sola la de siempre y el texto alternativo no cambia. */
+html[data-navidad] .header .logo img,
+html[data-navidad] .footer .footer-logo img {
+  object-fit: none;
+  object-position: -9999px 0;
+  background: url('/assets/navidad/logo-navidad.webp') center bottom / 100% auto no-repeat;
 }
 
-html[data-navidad] body:not(:has(.hero, .page-hero)) .header .logo::after {
-  content: '';
-  position: absolute;
-  top: -17px;
-  left: -11px;
-  width: 38px;
-  height: 30px;
-  background: url('/assets/navidad/gorrito.webp') center / 100% 100% no-repeat;
-  transform: rotate(-32deg);
-  transform-origin: 43% 86%;
-  filter: drop-shadow(0 1.5px 2px rgba(0, 30, 20, 0.35));
-  pointer-events: none;
+html[data-navidad] .header .logo img {
+  width: 82px;
+  height: 68px;
+  max-height: none;
+  margin: -8px 0 -6px;
+  border-radius: 0 0 10px 10px;
+}
+
+/* El pie es oscuro y el logo es transparente: va sobre una placa blanca */
+html[data-navidad] .footer .footer-logo img {
+  box-sizing: border-box;
+  width: 170px;
+  max-width: none;
+  height: 144px;
+  padding: 10px;
+  background-color: #fff;
+  background-position: center;
+  background-size: 150px auto;
 }
 
 /* ── Home: luces y adornos ── */
@@ -420,6 +431,15 @@ html[data-navidad] .property-detail-page .feature-item:has(.feature-icon path[d^
     left: -6px;
     width: 62px;
     height: 46px;
+  }
+}
+
+@media (max-width: 1024px) {
+  html[data-navidad] .header .logo img {
+    width: 70px;
+    height: 58px;
+    margin: -8px 0 -5px;
+    border-radius: 0 0 8px 8px;
   }
 }
 
