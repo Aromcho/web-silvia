@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import mongoose from 'mongoose';
-import { ReservaFabi, ReservaFabiConfig } from '../models/ReservaFabi.model.js';
+import { ReservaFabi, ReservaFabiConfig, GastoFabi } from '../models/ReservaFabi.model.js';
 
 // /reservas-fabi: planilla de temporada de Fabiana, sin login. Se entra con el link que tiene la
 // clave (?k=…); la página la manda en el header x-clave. Acá solo está el hash: el repo es público.
@@ -60,10 +60,16 @@ async function casasDelCrm() {
       deleted_at: null,
       status: { $nin: ['vendida', 'no_disponible'] },
     },
-    { projection: { id: 1, address: 1, publication_title: 1, 'temporaryRental.localidad': 1, 'temporaryRental.unitLabel': 1 } },
+    { projection: { id: 1, address: 1, publication_title: 1, 'temporaryRental.localidad': 1, 'temporaryRental.unitLabel': 1, 'internal_data.property_owners.name': 1 } },
   ).toArray();
   const casas = props
-    .map((p) => ({ id: String(p.id), casa: casaDe(p), localidad: p.temporaryRental?.localidad || '' }))
+    .map((p) => ({
+      id: String(p.id),
+      casa: casaDe(p),
+      localidad: p.temporaryRental?.localidad || '',
+      // Dueño tal como está en el CRM (viene de Tokko), para las liquidaciones de gastos
+      propietario: [...new Set((p.internal_data?.property_owners || []).map((o) => String(o?.name || '').trim()).filter(Boolean))].join(' y '),
+    }))
     .sort((a, b) => a.casa.localeCompare(b.casa, 'es'));
   casasCache = { at: Date.now(), casas };
   return casas;
@@ -99,12 +105,13 @@ function campos(body, prev = {}) {
 
 export async function getDatos(req, res, next) {
   try {
-    const [reservas, config, casas] = await Promise.all([
+    const [reservas, config, casas, gastos] = await Promise.all([
       ReservaFabi.find({ borrada: false }).sort({ ingreso: 1, casa: 1 }).lean(),
       getConfig(),
       casasDelCrm().catch(() => []),
+      GastoFabi.find({ borrado: false }).sort({ fecha: 1, casa: 1 }).lean(),
     ]);
-    return res.json({ reservas, config, casas, temporada: TEMPORADA });
+    return res.json({ reservas, config, casas, gastos, temporada: TEMPORADA });
   } catch (error) {
     return next(error);
   }
@@ -198,6 +205,70 @@ export async function importarDelCrm(req, res, next) {
     if (nuevas.length) await ReservaFabi.insertMany(nuevas);
     await ReservaFabiConfig.updateOne({ clave: 'config' }, { $set: { importadoAt: new Date() } }, { upsert: true });
     return res.json({ nuevas: nuevas.length, enTemporada });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/* ---------- Gastos por propietario ---------- */
+function camposGasto(body) {
+  const out = {};
+  if (body.fecha !== undefined && FECHA.test(body.fecha)) out.fecha = body.fecha;
+  if (body.casa !== undefined) out.casa = txt(body.casa, 160);
+  if (body.crmPropertyId !== undefined) out.crmPropertyId = txt(body.crmPropertyId, 30);
+  if (body.propietario !== undefined) out.propietario = txt(body.propietario, 120);
+  if (body.concepto !== undefined) out.concepto = txt(body.concepto, 120);
+  if (body.monto !== undefined) out.monto = num(body.monto);
+  if (body.moneda !== undefined) out.moneda = body.moneda === 'USD' ? 'USD' : 'ARS';
+  if (body.quien !== undefined) out.quien = txt(body.quien, 80);
+  if (body.nota !== undefined) out.nota = txt(body.nota, 500);
+  if (body.liquidado !== undefined) out.liquidado = Boolean(body.liquidado);
+  return out;
+}
+
+export async function crearGasto(req, res, next) {
+  try {
+    const data = camposGasto(req.body || {});
+    if (!data.casa || !data.fecha || !data.concepto) return res.status(400).json({ message: 'Faltan la casa, la fecha o el concepto' });
+    if (!data.monto) return res.status(400).json({ message: 'Falta el monto' });
+    const gasto = await GastoFabi.create(data);
+    return res.status(201).json(gasto);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function editarGasto(req, res, next) {
+  try {
+    const data = camposGasto(req.body || {});
+    if (data.casa === '') delete data.casa;
+    if (data.concepto === '') delete data.concepto;
+    if ('monto' in data && !data.monto) return res.status(400).json({ message: 'Falta el monto' });
+    const gasto = await GastoFabi.findOneAndUpdate({ _id: req.params.id, borrado: false }, { $set: data }, { new: true }).lean();
+    if (!gasto) return res.status(404).json({ message: 'No existe' });
+    return res.json(gasto);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function borrarGasto(req, res, next) {
+  try {
+    await GastoFabi.updateOne({ _id: req.params.id }, { $set: { borrado: true } });
+    return res.json({ ok: true });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// Marca varios gastos como ya descontados en la liquidación (o los vuelve a dejar pendientes)
+export async function descontarGastos(req, res, next) {
+  try {
+    const ids = (Array.isArray(req.body?.ids) ? req.body.ids : []).map(String).filter((id) => mongoose.isValidObjectId(id)).slice(0, 500);
+    const liquidado = req.body?.liquidado !== false;
+    if (!ids.length) return res.json({ ok: true, n: 0 });
+    const r = await GastoFabi.updateMany({ _id: { $in: ids }, borrado: false }, { $set: { liquidado } });
+    return res.json({ ok: true, n: r.modifiedCount });
   } catch (error) {
     return next(error);
   }

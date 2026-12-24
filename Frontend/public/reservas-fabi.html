@@ -32,7 +32,7 @@ button{cursor:pointer}
 .meses button span{font-size:12px;font-weight:600;color:var(--soft);background:var(--bg);border-radius:10px;padding:1px 7px}
 .meses button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .meses button[aria-pressed=true] span{background:#ffffff26;color:#fff}
-.vistas{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.vistas{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .vistas button{border:0;background:none;border-radius:12px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--soft)}
 .vistas svg{width:22px;height:22px}
 .vistas button[aria-pressed=true]{color:var(--mar);background:var(--mar2)}
@@ -169,6 +169,25 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .gate{max-width:420px;margin:60px auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px}
 .gate b{display:block;font-size:19px;margin-bottom:6px}
 .load{color:var(--soft);text-align:center;padding:40px 0}
+/* Gastos por propietario */
+.casa>header .tot{margin-left:auto;font-weight:800;font-size:16px;white-space:nowrap}
+.gasto{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:11px 14px;border-top:1px solid var(--line)}
+.gasto:hover{background:#f7fcfa}
+.gasto .gf{flex:none;width:54px;font-size:13px;font-weight:600;color:var(--soft)}
+.gasto .gc{flex:1}
+.gasto .gc b{display:block;font-size:15px}
+.gasto .gc span{display:block;font-size:13px;color:var(--soft)}
+.gasto .gm{flex:none;font-weight:700;font-size:15px;white-space:nowrap}
+.gasto.liq .gm{color:var(--soft)}
+.cacts{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:13.5px;border-radius:10px}
+.btn.sm svg{width:16px;height:16px}
+.qc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.qc button{border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:34px;padding:0 12px;font-size:13.5px;font-weight:600}
+.qc button[aria-pressed=true]{background:var(--mar2);border-color:var(--mar);color:var(--mar)}
+.money{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px}
+.stat.m b{font-size:18px;line-height:1.25}
+.stat.m small{display:block;font-size:13px;font-weight:700}
 #print{display:none}
 @media print{
  body{background:#fff;padding:0;font-size:11pt}
@@ -194,6 +213,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  .pc td.x{background:#f1f1f1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .pc .d{font-weight:800;font-size:9.5pt}
  .pc .i{color:#00553d}.pc .o{color:#1d48b0}
+ .pt td.r,.pt th.r{text-align:right;white-space:nowrap}
+ .pt tfoot td{font-weight:800;font-size:11.5pt;border-top:2px solid #000}
 }
 </style>
 </head>
@@ -209,6 +230,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   <button data-v="dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Día</button>
   <button data-v="res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg>Reservas</button>
   <button data-v="lim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Limpieza</button>
+  <button data-v="gas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></svg>Gastos</button>
  </nav>
 </div>
 <main id="app"><p class="load">Cargando…</p></main>
@@ -239,7 +261,7 @@ const qs = new URLSearchParams(location.search);
 let clave = qs.get('k') || '';
 try { if (clave) localStorage.setItem('rf_clave', clave); else clave = localStorage.getItem('rf_clave') || ''; } catch {}
 
-const S = { reservas: [], config: { jefas: [], personal: [] }, casas: [], temporada: { desde: '2026-12-01', hasta: '2027-04-30' }, mes: '', vista: 'cal', dia: '', q: '', alcance: 'mes' };
+const S = { reservas: [], gastos: [], config: { jefas: [], personal: [] }, casas: [], temporada: { desde: '2026-12-01', hasta: '2027-04-30' }, mes: '', vista: 'cal', dia: '', q: '', alcance: 'mes' };
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -311,7 +333,8 @@ function render() {
  renderMeses();
  document.querySelectorAll('#vistas button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.vista)));
  $('#fab').hidden = false;
- ({ cal: vCal, dia: vDia, res: vRes, lim: vLim })[S.vista]();
+ $('#fab').innerHTML = `${FAB_SVG}${S.vista === 'gas' ? 'Gasto' : 'Reserva'}`;
+ ({ cal: vCal, dia: vDia, res: vRes, lim: vLim, gas: vGas })[S.vista]();
  app.querySelectorAll('[data-xls]').forEach((b) => b.onclick = () => descargarExcel(b));
 }
 
@@ -375,7 +398,7 @@ function vDia() {
    const r = mv.r; const wa = telLink(r.telefono);
    const det = [r.huesped || 'Sin nombre', r.personas ? `${r.personas} pers.` : '', mv.tipo === 'in' ? `hasta el ${corto(r.egreso)}` : `desde el ${corto(r.ingreso)}`].filter(Boolean).join(' · ');
    return `<section class="mov ${mv.tipo}"><div class="mh"><span class="badge">${ICO[mv.tipo]}</span><div class="who"><b>${mv.tipo === 'in' ? 'Entra' : 'Sale'} ${esc(mv.hora)} h</b><span>${esc(det)}${wa ? ` · <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</span>${r.notas ? `<span style="display:block">📝 ${esc(r.notas)}</span>` : ''}</div><button class="lk" data-ed="${r._id}">Editar</button></div>${lpHtml(mv)}</section>`;
-  }).join('')}</article>`;
+  }).join('')}${gastosDia(r0)}</article>`;
  }).join('') : `<div class="empty"><b>Sin ingresos ni egresos</b>Este día no hay movimientos cargados.</div>`;
  app.innerHTML = `
  <div class="dnav"><button class="sq" id="dPrev" aria-label="Día anterior">${ICO.prev}</button>
@@ -392,6 +415,7 @@ function vDia() {
  $('#pDia').onclick = () => elegirImpresion(S.dia);
  app.querySelectorAll('[data-ed]').forEach((b) => b.onclick = () => editor(S.reservas.find((r) => r._id === b.dataset.ed)));
  app.querySelectorAll('.lp').forEach(bindLp);
+ bindGastos();
 }
 
 function bindLp(box) {
@@ -437,6 +461,140 @@ function vRes() {
  app.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { S.alcance = b.dataset.a; vRes(); });
  app.querySelectorAll('[data-xls]').forEach((b) => b.onclick = () => descargarExcel(b));
  app.querySelectorAll('[data-ed]').forEach((b) => b.onclick = () => editor(S.reservas.find((r) => r._id === b.dataset.ed)));
+}
+
+/* ---------- Gastos por propietario ---------- */
+const CONCEPTOS = ['Limpieza', 'Corte de pasto', 'Jardinería', 'Pileta', 'Plomero', 'Electricista', 'Gas', 'Reparación', 'Compras'];
+const casaKey = (o) => o.crmPropertyId || o.casa;
+const fmtNum = (n) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(Number(n) || 0);
+const fmtMonto = (n, mon) => `${mon === 'USD' ? 'US$ ' : '$ '}${fmtNum(n)}`;
+const leerMonto = (t) => {
+ let x = String(t ?? '').replace(/[^\d.,]/g, '');
+ if (!x) return null;
+ if (x.includes(',')) x = x.replace(/\./g, '').replace(',', '.');
+ else if (/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, '');
+ const n = Number(x);
+ return Number.isFinite(n) && n > 0 ? n : null;
+};
+const sumar = (lista) => lista.reduce((t, g) => { t[g.moneda === 'USD' ? 'USD' : 'ARS'] += Number(g.monto) || 0; return t; }, { ARS: 0, USD: 0 });
+const totTxt = (t) => [t.ARS ? fmtMonto(t.ARS, 'ARS') : '', t.USD ? fmtMonto(t.USD, 'USD') : ''].filter(Boolean).join(' y ') || '$ 0';
+const totHtml = (t) => `${fmtMonto(t.ARS, 'ARS')}${t.USD ? `<small>+ ${fmtMonto(t.USD, 'USD')}</small>` : ''}`;
+function propietarioDe(casa, crmId) {
+ const c = S.casas.find((x) => (crmId && x.id === crmId) || x.casa === casa);
+ if (c && c.propietario) return c.propietario;
+ const g = [...S.gastos].reverse().find((x) => x.casa === casa && x.propietario);
+ return g ? g.propietario : '';
+}
+function gastoRow(g, conFecha = true) {
+ const extra = [g.quien, g.nota].filter(Boolean).join(' · ');
+ return `<button class="gasto${g.liquidado ? ' liq' : ''}" data-g="${g._id}"><span class="gf">${conFecha ? corto(g.fecha) : 'Gasto'}</span><span class="gc"><b>${esc(g.concepto)}</b>${extra ? `<span>${esc(extra)}</span>` : ''}</span>${g.liquidado ? '<span class="tag">Descontado</span>' : ''}<span class="gm">${fmtMonto(g.monto, g.moneda)}</span></button>`;
+}
+// En la hoja del día: los gastos de esa casa ese día y un botón para cargar otro
+function gastosDia(r0) {
+ const k = casaKey(r0);
+ const gs = S.gastos.filter((g) => g.fecha === S.dia && casaKey(g) === k);
+ return `${gs.map((g) => gastoRow(g, false)).join('')}<div class="cacts"><button class="lk" data-ng="${esc(k)}" data-fecha="${S.dia}">+ Cargar un gasto de esta casa</button></div>`;
+}
+function bindGastos() {
+ app.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => gastoEditor(S.gastos.find((g) => g._id === b.dataset.g)));
+ app.querySelectorAll('[data-ng]').forEach((b) => b.onclick = () => {
+  const k = b.dataset.ng;
+  const ref = S.reservas.find((r) => casaKey(r) === k) || S.gastos.find((g) => casaKey(g) === k) || S.casas.find((c) => c.id === k) || {};
+  gastoEditor(null, { casa: ref.casa || '', crmPropertyId: ref.crmPropertyId || ref.id || '', fecha: b.dataset.fecha || '' });
+ });
+}
+function gastosMes(mes) {
+ const lista = S.gastos.filter((g) => ym(g.fecha) === mes).sort((a, b) => a.fecha.localeCompare(b.fecha));
+ const grupos = new Map();
+ for (const g of lista) { const k = casaKey(g); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(g); }
+ return { lista, grupos: [...grupos.values()].sort((a, b) => a[0].casa.localeCompare(b[0].casa, 'es')) };
+}
+function vGas() {
+ const nombreMes = MES[Number(S.mes.slice(5)) - 1];
+ const { lista, grupos } = gastosMes(S.mes);
+ const total = sumar(lista), sinDesc = sumar(lista.filter((g) => !g.liquidado));
+ const cards = grupos.map((gs) => {
+  const g0 = gs[0]; const k = casaKey(g0);
+  const prop = (gs.find((x) => x.propietario) || {}).propietario || propietarioDe(g0.casa, g0.crmPropertyId);
+  return `<article class="casa"><header><b>${esc(g0.casa)}</b>${prop ? `<span class="loc">Propietario: ${esc(prop)}</span>` : ''}<span class="tot">${totTxt(sumar(gs))}</span></header>
+  ${gs.map((g) => gastoRow(g)).join('')}
+  <div class="cacts"><button class="btn ghost sm" data-liq="${esc(k)}">${ICO.print}Imprimir liquidación</button><button class="btn ghost sm" data-ng="${esc(k)}">+ Gasto</button>${gs.some((g) => !g.liquidado) ? `<button class="btn ghost sm" data-desc="${esc(k)}">Marcar como descontado</button>` : ''}</div></article>`;
+ }).join('');
+ app.innerHTML = `
+ <div class="head"><div><h2>Gastos de propietarios</h2><p class="sub">${cap(nombreMes)}: lo que pagaste por cada casa para descontar en la liquidación</p></div>
+ <div class="hb">${lista.length ? `<button class="btn ghost" id="pLiq">${ICO.print}Imprimir liquidaciones</button>` : ''}${BTN_XLS}</div></div>
+ <div class="stats"><div class="stat m"><b>${totHtml(total)}</b><span>Gastos del mes</span></div><div class="stat"><b>${grupos.length}</b><span>${grupos.length === 1 ? 'Casa' : 'Casas'} con gastos</span></div><div class="stat m pe"><b>${totHtml(sinDesc)}</b><span>Sin descontar</span></div></div>
+ ${cards || `<div class="empty"><b>No hay gastos cargados en ${nombreMes}</b>Tocá «+ Gasto» para cargar el primero. También podés cargarlo desde la hoja del día de cada casa.</div>`}`;
+ bindGastos();
+ app.querySelectorAll('[data-liq]').forEach((b) => b.onclick = () => imprimirLiquidacion([b.dataset.liq]));
+ app.querySelectorAll('[data-desc]').forEach((b) => b.onclick = async () => {
+  const gs = lista.filter((g) => casaKey(g) === b.dataset.desc && !g.liquidado);
+  if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = `¿Descontar ${gs.length} ${gs.length === 1 ? 'gasto' : 'gastos'}? Tocá de nuevo`; return; }
+  try { await api('/gastos/descontar', { method: 'POST', body: { ids: gs.map((g) => g._id) } }); gs.forEach((g) => { g.liquidado = true; }); toast('Marcados como descontados ✓'); render(); } catch (e) { toast(e.message); }
+ });
+ if ($('#pLiq')) $('#pLiq').onclick = () => imprimirLiquidacion(grupos.map((gs) => casaKey(gs[0])));
+}
+function gastoEditor(g, pre = {}) {
+ const nuevo = !g;
+ const fechaDef = pre.fecha || (S.vista === 'dia' && S.dia ? S.dia : (ym(hoy) === S.mes ? hoy : `${S.mes}-01`));
+ const base = g || { casa: pre.casa || '', crmPropertyId: pre.crmPropertyId || '', propietario: pre.casa ? propietarioDe(pre.casa, pre.crmPropertyId) : '', fecha: fechaDef, concepto: '', monto: '', moneda: 'ARS', quien: '', nota: '', liquidado: false };
+ const { ov, cerrar } = abrir(`
+ <h3>${nuevo ? 'Nuevo gasto' : 'Editar gasto'}</h3>
+ <p class="note">Lo que pagaste por la casa y hay que descontarle al propietario en la liquidación.</p>
+ <div class="fg"><label>Casa<input class="fld" id="gCasa" list="dl-casas" value="${esc(base.casa)}" placeholder="Escribí y elegí de la lista" autocomplete="off"></label></div>
+ <div class="two"><div class="fg"><label>Propietario<input class="fld" id="gProp" value="${esc(base.propietario)}" placeholder="Si está en el CRM se completa solo" autocomplete="off"></label></div><div class="fg"><label>Fecha<input class="fld" id="gFecha" type="date" value="${esc(base.fecha)}"></label></div></div>
+ <div class="fg"><label>Concepto<input class="fld" id="gConc" value="${esc(base.concepto)}" placeholder="Qué se hizo o se compró" autocomplete="off"></label><div class="qc">${CONCEPTOS.map((c) => `<button type="button" data-c="${c}" aria-pressed="${c === base.concepto}">${c}</button>`).join('')}</div></div>
+ <div class="money"><div class="fg"><label>Monto<input class="fld" id="gMonto" inputmode="decimal" value="${base.monto ? esc(fmtNum(base.monto)) : ''}" placeholder="Ej: 15.000" autocomplete="off"></label></div><div class="fg"><label>Moneda<select class="fld" id="gMon"><option value="ARS">Pesos</option><option value="USD"${base.moneda === 'USD' ? ' selected' : ''}>Dólares</option></select></label></div></div>
+ <div class="fg"><label>Quién lo hizo<input class="fld" id="gQuien" value="${esc(base.quien)}" placeholder="Opcional: jardinero, plomero, limpieza…" autocomplete="off"></label></div>
+ <div class="fg"><label>Observaciones<textarea class="fld" id="gNota" rows="2" placeholder="Opcional">${esc(base.nota)}</textarea></label></div>
+ <label class="chk" style="margin-bottom:12px"><input type="checkbox" id="gLiq"${base.liquidado ? ' checked' : ''}>Ya lo descontaste en la liquidación</label>
+ <p class="err" id="gErr"></p>
+ <div class="sacts">${nuevo ? '' : '<button class="btn danger" id="gDel">Borrar</button>'}<div class="r"><button class="btn ghost" data-x>Cancelar</button><button class="btn" id="gOk">Guardar</button></div></div>`);
+ const v = (id) => ov.querySelector(id).value.trim();
+ const conc = ov.querySelector('#gConc');
+ const marcar = () => ov.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === conc.value.trim())));
+ ov.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { conc.value = b.dataset.c; marcar(); });
+ conc.oninput = marcar;
+ ov.querySelector('#gCasa').onchange = () => { const p = ov.querySelector('#gProp'); if (!p.value.trim()) p.value = propietarioDe(v('#gCasa')); };
+ if (nuevo && !base.casa) setTimeout(() => ov.querySelector('#gCasa').focus(), 50);
+ ov.querySelector('#gOk').onclick = async () => {
+  const casa = v('#gCasa'); const err = ov.querySelector('#gErr');
+  const c = S.casas.find((x) => x.casa === casa); const otra = S.reservas.find((x) => x.casa === casa && x.crmPropertyId) || S.gastos.find((x) => x.casa === casa && x.crmPropertyId);
+  const monto = leerMonto(v('#gMonto'));
+  const body = { casa, propietario: v('#gProp'), fecha: v('#gFecha'), concepto: v('#gConc'), monto, moneda: v('#gMon'), quien: v('#gQuien'), nota: v('#gNota'), liquidado: ov.querySelector('#gLiq').checked };
+  body.crmPropertyId = c ? c.id : otra ? otra.crmPropertyId : (casa === base.casa ? (base.crmPropertyId || '') : '');
+  if (!casa) return (err.textContent = 'Falta la casa');
+  if (!body.fecha) return (err.textContent = 'Falta la fecha');
+  if (!body.concepto) return (err.textContent = 'Falta el concepto');
+  if (!monto) return (err.textContent = 'Falta el monto (por ejemplo 15.000)');
+  try {
+   ov.querySelector('#gOk').disabled = true;
+   const saved = await api(nuevo ? '/gastos' : `/gastos/${g._id}`, { method: nuevo ? 'POST' : 'PUT', body });
+   if (nuevo) S.gastos.push(saved); else Object.assign(g, saved);
+   cerrar(); toast('Gasto guardado ✓'); render();
+  } catch (e) { err.textContent = e.message; ov.querySelector('#gOk').disabled = false; }
+ };
+ const del = ov.querySelector('#gDel');
+ if (del) del.onclick = async () => {
+  if (del.dataset.ok !== '1') { del.dataset.ok = '1'; del.textContent = '¿Seguro? Tocá de nuevo'; return; }
+  try { await api(`/gastos/${g._id}`, { method: 'DELETE' }); S.gastos = S.gastos.filter((x) => x._id !== g._id); cerrar(); toast('Gasto borrado'); render(); } catch (e) { ov.querySelector('#gErr').textContent = e.message; }
+ };
+}
+function imprimirLiquidacion(keys) {
+ const [y, m] = S.mes.split('-').map(Number);
+ const { grupos } = gastosMes(S.mes);
+ const hojas = grupos.filter((gs) => keys.includes(casaKey(gs[0]))).map((gs) => {
+  const g0 = gs[0]; const k = casaKey(g0);
+  const prop = (gs.find((x) => x.propietario) || {}).propietario || propietarioDe(g0.casa, g0.crmPropertyId);
+  const est = S.reservas.filter((r) => casaKey(r) === k && (ym(r.ingreso) === S.mes || ym(r.egreso) === S.mes)).sort((a, b) => a.ingreso.localeCompare(b.ingreso));
+  const rows = gs.map((g) => `<tr><td>${corto(g.fecha)}</td><td>${esc(g.concepto)}</td><td>${esc(g.quien || '')}</td><td>${esc(g.nota || '')}</td><td class="r">${fmtMonto(g.monto, g.moneda)}</td></tr>`).join('');
+  return `<section class="ps"><div class="ph"><div><small>Silvia Fernández Propiedades · Liquidación de gastos</small><h2>${esc(g0.casa)}</h2></div><div class="pj">${cap(MES[m - 1])} ${y}${prop ? `<br>Propietario: <b>${esc(prop)}</b>` : ''}</div></div>
+  <table class="pt"><colgroup><col style="width:11%"><col style="width:26%"><col style="width:20%"><col><col style="width:16%"></colgroup>
+  <thead><tr><th>Fecha</th><th>Concepto</th><th>Quién lo hizo</th><th>Observaciones</th><th class="r">Monto</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td colspan="4">Total a descontar</td><td class="r">${totTxt(sumar(gs))}</td></tr></tfoot></table>
+  ${est.length ? `<p class="pf"><b>Estadías del mes:</b> ${est.map((r) => `del ${corto(r.ingreso)} al ${corto(r.egreso)}${r.huesped ? ` (${esc(r.huesped)})` : ''}`).join(', ')}.</p>` : ''}</section>`;
+ });
+ if (hojas.length) imprimir(hojas.join(''), false);
 }
 
 /* ---------- Control de limpieza ---------- */
@@ -668,6 +826,19 @@ async function descargarExcel(btn) {
    ctl.push([nombre, 'Total del mes', gente.reduce((t, p) => t + p.n, 0), Math.round(total * 100) / 100]);
   }
   hoja('Control limpieza', ctl, [16, 22, 10, 8]);
+  // Gastos por propietario
+  const gas = [...S.gastos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.casa.localeCompare(b.casa, 'es'));
+  hoja('Gastos', [['Fecha', 'Casa', 'ID CRM', 'Propietario', 'Concepto', 'Quién lo hizo', 'Monto', 'Moneda', 'Descontado', 'Observaciones'],
+   ...gas.map((g) => [g.fecha, g.casa, g.crmPropertyId || '', g.propietario || propietarioDe(g.casa, g.crmPropertyId), g.concepto, g.quien || '', Number(g.monto) || 0, g.moneda === 'USD' ? 'Dólares' : 'Pesos', g.liquidado ? 'Sí' : '', g.nota || ''])],
+   [11, 40, 11, 24, 22, 20, 12, 9, 11, 30], [0]);
+  const pc = [['Mes', 'Casa', 'Propietario', 'Total en pesos', 'Total en dólares', 'Sin descontar (pesos)', 'Sin descontar (dólares)']];
+  for (const mes of mesesTemp()) {
+   for (const gs of gastosMes(mes).grupos) {
+    const g0 = gs[0]; const t = sumar(gs); const p = sumar(gs.filter((g) => !g.liquidado));
+    pc.push([`${cap(MES[Number(mes.slice(5)) - 1])} ${mes.slice(0, 4)}`, g0.casa, (gs.find((x) => x.propietario) || {}).propietario || propietarioDe(g0.casa, g0.crmPropertyId), t.ARS, t.USD, p.ARS, p.USD]);
+   }
+  }
+  hoja('Gastos por casa', pc, [16, 40, 24, 14, 15, 20, 22]);
   X.writeFile(wb, `Reservas y limpieza temporada ${S.temporada.desde.slice(0, 4)}-${S.temporada.hasta.slice(2, 4)}.xlsx`);
   toast('Excel descargado ✓');
  } catch (e) { toast(e.message || 'No se pudo descargar'); }
@@ -677,12 +848,13 @@ async function descargarExcel(btn) {
 /* ---------- Arranque ---------- */
 async function cargar() {
  const d = await api('/datos');
- S.reservas = d.reservas || []; S.config = d.config || { jefas: [], personal: [] }; S.casas = d.casas || []; if (d.temporada) S.temporada = d.temporada;
+ S.reservas = d.reservas || []; S.gastos = d.gastos || []; S.config = d.config || { jefas: [], personal: [] }; S.casas = d.casas || []; if (d.temporada) S.temporada = d.temporada;
  datalists();
 }
 $('#vistas').onclick = (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.vista = b.dataset.v; render(); scrollTo(0, 0); };
 $('#meses').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (!b) return; S.mes = b.dataset.m; if (S.vista === 'dia') S.dia = ym(hoy) === S.mes ? hoy : `${S.mes}-01`; render(); };
-$('#fab').onclick = () => editor(null);
+const FAB_SVG = $('#fab').querySelector('svg').outerHTML;
+$('#fab').onclick = () => (S.vista === 'gas' ? gastoEditor(null) : editor(null));
 $('#btnEquipo').onclick = () => equipo();
 
 (async () => {

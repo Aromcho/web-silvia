@@ -37,5 +37,22 @@ const configSchema = new Schema({
   importadoAt: Date,
 }, { timestamps: true });
 
+// Gastos que Fabi paga por cada casa (corte de pasto, limpieza, arreglos…) y después le descuenta al
+// propietario en la liquidación.
+const gastoSchema = new Schema({
+  fecha: { type: String, required: true, index: true }, // AAAA-MM-DD
+  casa: { type: String, required: true, trim: true },
+  crmPropertyId: { type: String, default: '' },
+  propietario: { type: String, default: '', trim: true },
+  concepto: { type: String, required: true, trim: true },
+  monto: { type: Number, required: true },
+  moneda: { type: String, enum: ['ARS', 'USD'], default: 'ARS' },
+  quien: { type: String, default: '', trim: true }, // quién hizo el trabajo
+  nota: { type: String, default: '' },
+  liquidado: { type: Boolean, default: false }, // ya descontado en la liquidación
+  borrado: { type: Boolean, default: false, index: true },
+}, { timestamps: true });
+
+export const GastoFabi = model('GastoFabi', gastoSchema, 'gastos_fabi');
 export const ReservaFabi = model('ReservaFabi', reservaSchema, 'reservas_fabi');
 export const ReservaFabiConfig = model('ReservaFabiConfig', configSchema, 'reservas_fabi_config');
